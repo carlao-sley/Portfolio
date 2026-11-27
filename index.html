@@ -4,27 +4,28 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
     <link rel="stylesheet" href="css/style.css" />
-
-    <title>Carla</title>
+    <title>Carla Osley</title>
     <meta name="description" content="Portfolio von Carla Osley, Fachklasse Grafik Luzern" />
 </head>
 
 <body>
-    <nav class="navigation">
-        <div class="navigation-elemente">
-            <div>Carla Osley</div>
-            <div>3:2</div>
-            <div>24M</div>
-            <div>FINE</div>
-            <div>N</div>
-            <div>1/6</div>
-            <div>Projects</div>
-            <div>0  1  2  3  4  5  6  7  8  9  10</div>
-        </div>
-    </nav>
-    <img class="image" src="Layout 1 JPG-3.jpg" alt="" width="3508" height="2330" />
+    <main class="portfolio">
+        <img class="portfolio__bild" src="images/Carla/carla-hintergrund.jpg" alt="Nahaufnahme eines Auges hinter rotem Haar" width="1328" height="2000" />
+        <header class="portfolio__kopf">
+            <p>Carla Osley</p>
+            <p class="portfolio__kamera"><span>3:2</span><span>24M</span></p>
+            <p class="portfolio__modus"><span>FINE</span><span>N</span></p>
+        </header>
+        <div class="portfolio__fokus" aria-hidden="true"></div>
+        <a class="portfolio__pfeil portfolio__pfeil--zurueck" href="#" aria-label="Vorheriges Bild">◂</a>
+        <a class="portfolio__pfeil portfolio__pfeil--weiter" href="#" aria-label="Nächstes Bild">▸</a>
+        <footer class="portfolio__fuss">
+            <p>1/10</p>
+            <p>Projects</p>
+            <nav aria-label="Projekt auswählen">0&nbsp; 1&nbsp; 2&nbsp; 3&nbsp; 4&nbsp; 5&nbsp; 6&nbsp; 7&nbsp; 8&nbsp; 9&nbsp; 10</nav>
+        </footer>
+    </main>
 </body>
 
 </html>
