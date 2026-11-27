@@ -104,6 +104,7 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     const vorwaerts = galerie.querySelector(".projektgalerie__pfeil--weiter");
     const seiten = Array.from(galerie.querySelectorAll(".projektgalerie__seite"));
     let sichtbareSeite = -1;
+    let wischstart = null;
 
     if (!streifen || !zaehler || !rueckwaerts || !vorwaerts || seiten.length === 0) {
         return;
@@ -135,6 +136,36 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     });
 
     streifen.addEventListener("scroll", aktualisiereZaehler, { passive: true });
+    streifen.addEventListener("pointerdown", (ereignis) => {
+        if (ereignis.pointerType === "touch") {
+            wischstart = {
+                x: ereignis.clientX,
+                y: ereignis.clientY,
+                id: ereignis.pointerId
+            };
+        }
+    });
+    streifen.addEventListener("pointerup", (ereignis) => {
+        if (!wischstart || wischstart.id !== ereignis.pointerId) {
+            return;
+        }
+
+        const bewegungX = ereignis.clientX - wischstart.x;
+        const bewegungY = ereignis.clientY - wischstart.y;
+        wischstart = null;
+
+        if (Math.abs(bewegungX) < 50 || Math.abs(bewegungX) < Math.abs(bewegungY) * 1.2) {
+            return;
+        }
+
+        const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
+        const richtung = bewegungX < 0 ? 1 : -1;
+        const zielseite = Math.max(0, Math.min(seiten.length - 1, aktuelleSeite + richtung));
+        streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "smooth" });
+    });
+    streifen.addEventListener("pointercancel", () => {
+        wischstart = null;
+    });
     streifen.addEventListener("keydown", (ereignis) => {
         if (ereignis.key === "ArrowLeft" || ereignis.key === "ArrowRight") {
             ereignis.preventDefault();
