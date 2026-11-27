@@ -223,8 +223,8 @@ p {
     scroll-behavior: auto;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
-    /* Waagrechte Wischbewegungen steuert das Script; senkrechte bleiben Seiten-Scrollen. */
-    touch-action: pan-y;
+    /* Das Script steuert beide Wischrichtungen und verhindert doppelte Browserbewegungen. */
+    touch-action: none;
 }
 
 .projektgalerie__streifen::-webkit-scrollbar {

@@ -128,9 +128,12 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     const rueckwaerts = galerie.querySelector(".projektgalerie__pfeil--zurueck");
     const vorwaerts = galerie.querySelector(".projektgalerie__pfeil--weiter");
     const seiten = Array.from(galerie.querySelectorAll(".projektgalerie__seite"));
+    const projektLinks = Array.from(galerie.querySelectorAll(".projektgalerie__fuss .portfolio__zahlen a"));
+    const projektIndex = projektLinks.findIndex((link) => link.getAttribute("aria-current") === "page");
     let sichtbareSeite = -1;
     let wischstart = null;
     let radbewegung = 0;
+    let radachse = null;
     let radtimer = null;
 
     if (!streifen || !zaehler || !rueckwaerts || !vorwaerts || seiten.length === 0) {
@@ -150,6 +153,15 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
         vorwaerts.disabled = index === seiten.length - 1;
     }
 
+    function wechsleProjekt(richtung) {
+        if (projektIndex < 0 || projektLinks.length < 2) {
+            return;
+        }
+
+        const zielindex = (projektIndex + richtung + projektLinks.length) % projektLinks.length;
+        window.location.href = projektLinks[zielindex].href;
+    }
+
     rueckwaerts.addEventListener("click", () => {
         if (sichtbareSeite === 0) {
             window.location.href = galerie.dataset.uebersicht;
@@ -165,23 +177,35 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
 
     streifen.addEventListener("scroll", aktualisiereZaehler, { passive: true });
     streifen.addEventListener("wheel", (ereignis) => {
-        // Trackpads melden einen Wisch nach links als horizontale Scrollbewegung.
-        if (Math.abs(ereignis.deltaX) <= Math.abs(ereignis.deltaY)) {
+        const achse = Math.abs(ereignis.deltaX) > Math.abs(ereignis.deltaY) ? "waagrecht" : "senkrecht";
+        const bewegung = achse === "waagrecht" ? ereignis.deltaX : ereignis.deltaY;
+
+        if (bewegung === 0 || Math.abs(ereignis.deltaX) === Math.abs(ereignis.deltaY)) {
             return;
         }
 
         ereignis.preventDefault();
-        radbewegung += ereignis.deltaX;
+        if (radachse !== achse) {
+            radbewegung = 0;
+            radachse = achse;
+        }
+        radbewegung += bewegung;
         window.clearTimeout(radtimer);
         radtimer = window.setTimeout(() => {
             if (Math.abs(radbewegung) >= 12) {
-                const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
                 const richtung = radbewegung > 0 ? 1 : -1;
-                const zielseite = Math.max(0, Math.min(seiten.length - 1, aktuelleSeite + richtung));
-                streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "instant" });
+
+                if (radachse === "senkrecht") {
+                    wechsleProjekt(richtung);
+                } else {
+                    const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
+                    const zielseite = Math.max(0, Math.min(seiten.length - 1, aktuelleSeite + richtung));
+                    streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "instant" });
+                }
             }
 
             radbewegung = 0;
+            radachse = null;
         }, 80);
     }, { passive: false });
     streifen.addEventListener("pointerdown", (ereignis) => {
@@ -202,14 +226,14 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
         const bewegungY = ereignis.clientY - wischstart.y;
         wischstart = null;
 
-        if (Math.abs(bewegungX) < 50 || Math.abs(bewegungX) < Math.abs(bewegungY) * 1.2) {
-            return;
+        if (Math.abs(bewegungX) >= 50 && Math.abs(bewegungX) > Math.abs(bewegungY) * 1.2) {
+            const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
+            const richtung = bewegungX < 0 ? 1 : -1;
+            const zielseite = Math.max(0, Math.min(seiten.length - 1, aktuelleSeite + richtung));
+            streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "instant" });
+        } else if (Math.abs(bewegungY) >= 50 && Math.abs(bewegungY) > Math.abs(bewegungX) * 1.2) {
+            wechsleProjekt(bewegungY < 0 ? 1 : -1);
         }
-
-        const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
-        const richtung = bewegungX < 0 ? 1 : -1;
-        const zielseite = Math.max(0, Math.min(seiten.length - 1, aktuelleSeite + richtung));
-        streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "instant" });
     });
     streifen.addEventListener("pointercancel", () => {
         wischstart = null;
