@@ -220,7 +220,7 @@ p {
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
     /* Waagrechte Wischbewegungen steuert das Script; senkrechte bleiben Seiten-Scrollen. */

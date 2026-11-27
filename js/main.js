@@ -55,7 +55,7 @@ portfolioSeiten.forEach((portfolio) => {
             }
 
             radbewegung = 0;
-        }, 140);
+        }, 80);
     }, { passive: false });
 
     portfolio.addEventListener("pointerdown", (ereignis) => {
@@ -156,11 +156,11 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
             return;
         }
 
-        streifen.scrollBy({ left: -streifen.clientWidth, behavior: "smooth" });
+        streifen.scrollBy({ left: -streifen.clientWidth, behavior: "instant" });
     });
 
     vorwaerts.addEventListener("click", () => {
-        streifen.scrollBy({ left: streifen.clientWidth, behavior: "smooth" });
+        streifen.scrollBy({ left: streifen.clientWidth, behavior: "instant" });
     });
 
     streifen.addEventListener("scroll", aktualisiereZaehler, { passive: true });
@@ -178,11 +178,11 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
                 const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
                 const richtung = radbewegung > 0 ? 1 : -1;
                 const zielseite = Math.max(0, Math.min(seiten.length - 1, aktuelleSeite + richtung));
-                streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "smooth" });
+                streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "instant" });
             }
 
             radbewegung = 0;
-        }, 140);
+        }, 80);
     }, { passive: false });
     streifen.addEventListener("pointerdown", (ereignis) => {
         if (ereignis.pointerType === "touch") {
@@ -209,7 +209,7 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
         const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
         const richtung = bewegungX < 0 ? 1 : -1;
         const zielseite = Math.max(0, Math.min(seiten.length - 1, aktuelleSeite + richtung));
-        streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "smooth" });
+        streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "instant" });
     });
     streifen.addEventListener("pointercancel", () => {
         wischstart = null;
