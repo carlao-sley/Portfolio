@@ -1,15 +1,26 @@
-/* Variablen: Farben, Typografie und Abstände der Kamerabühne */
+/* Variablen: Farben, Typografie und Grössen der Kamerabühne */
 :root {
     --farbe-text: #f5eeee;
     --schrift-klein: 0.8rem;
     --schrift-kleinst: 0.65rem;
     --abstand-1: 0.75rem;
-    --abstand-fokus: 3rem;
+    --cursor-groesse: 4.5rem;
+    --cursor-schenkel: 1.75rem;
+    --linienstaerke: 1px;
+    --bild-weichzeichnung: 0.75rem;
+    --maske-breite: 14rem;
+    --maske-hoehe: 11rem;
+    --maske-kern: 62%;
+    --farbe-buehne: #171717;
 }
 
 /* Basis */
 * {
     box-sizing: border-box;
+}
+
+html {
+    scroll-snap-type: y mandatory;
 }
 
 body {
@@ -28,9 +39,13 @@ p {
     position: relative;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    min-height: 100vh;
+    height: 100vh;
+    height: 100svh;
     overflow: hidden;
     isolation: isolate;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    touch-action: pan-y;
 }
 
 .portfolio__bild {
@@ -41,10 +56,60 @@ p {
     height: 116%;
     object-fit: cover;
     object-position: 68% 48%;
-    filter: blur(8px) brightness(0.78);
+    filter: blur(var(--bild-weichzeichnung)) brightness(0.78);
 }
 
-/* Komponenten: Kopf, Fokusmarke, Navigation und Statuszeile */
+.portfolio__bild--scharf {
+    /* Die zweite Bildebene zeigt durch die Maske nur den Bereich um den Cursor scharf. */
+    --maske-x: -1000px;
+    --maske-y: -1000px;
+    z-index: -1;
+    filter: brightness(0.78);
+    opacity: 0;
+    -webkit-mask-image: radial-gradient(ellipse var(--maske-breite) var(--maske-hoehe) at var(--maske-x) var(--maske-y), #000 var(--maske-kern), transparent 100%);
+    mask-image: radial-gradient(ellipse var(--maske-breite) var(--maske-hoehe) at var(--maske-x) var(--maske-y), #000 var(--maske-kern), transparent 100%);
+    transition: opacity 150ms ease;
+}
+
+.portfolio--cursoraktiv {
+    --cursor-x: 50%;
+    --cursor-y: 50%;
+}
+
+.portfolio--cursoraktiv .portfolio__bild--scharf,
+.portfolio--cursoraktiv .portfolio__cursor {
+    opacity: 1;
+}
+
+/* Komponenten: Cursor, Kopf, Navigation und Fuss */
+.portfolio__cursor {
+    position: absolute;
+    z-index: 2;
+    top: var(--cursor-y, 50%);
+    left: var(--cursor-x, 50%);
+    width: var(--cursor-groesse);
+    aspect-ratio: 1;
+    background: linear-gradient(var(--farbe-text), var(--farbe-text)) top left / var(--cursor-schenkel) var(--linienstaerke) no-repeat,
+        linear-gradient(var(--farbe-text), var(--farbe-text)) top left / var(--linienstaerke) var(--cursor-schenkel) no-repeat,
+        linear-gradient(var(--farbe-text), var(--farbe-text)) top right / var(--cursor-schenkel) var(--linienstaerke) no-repeat,
+        linear-gradient(var(--farbe-text), var(--farbe-text)) top right / var(--linienstaerke) var(--cursor-schenkel) no-repeat,
+        linear-gradient(var(--farbe-text), var(--farbe-text)) bottom left / var(--cursor-schenkel) var(--linienstaerke) no-repeat,
+        linear-gradient(var(--farbe-text), var(--farbe-text)) bottom left / var(--linienstaerke) var(--cursor-schenkel) no-repeat,
+        linear-gradient(var(--farbe-text), var(--farbe-text)) bottom right / var(--cursor-schenkel) var(--linienstaerke) no-repeat,
+        linear-gradient(var(--farbe-text), var(--farbe-text)) bottom right / var(--linienstaerke) var(--cursor-schenkel) no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: opacity 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .portfolio--cursoraktiv {
+        cursor: none;
+    }
+}
+
+/* Komponenten: Kopf, Navigation und Statuszeile */
 .portfolio__kopf,
 .portfolio__fuss {
     grid-column: 1 / -1;
@@ -60,6 +125,13 @@ p {
     padding-top: var(--abstand-1);
 }
 
+.portfolio__kopf h1 {
+    grid-column: 1 / 6;
+    margin: 0;
+    font-size: inherit;
+    font-weight: normal;
+}
+
 .portfolio__kamera,
 .portfolio__modus {
     display: flex;
@@ -72,23 +144,6 @@ p {
 
 .portfolio__modus {
     grid-column: 9 / 11;
-}
-
-.portfolio__fokus {
-    position: absolute;
-    top: 34%;
-    left: 17%;
-    width: var(--abstand-fokus);
-    aspect-ratio: 1;
-    background: linear-gradient(var(--farbe-text), var(--farbe-text)) top left / 1.5rem 1px no-repeat,
-        linear-gradient(var(--farbe-text), var(--farbe-text)) top left / 1px 1.5rem no-repeat,
-        linear-gradient(var(--farbe-text), var(--farbe-text)) top right / 1.5rem 1px no-repeat,
-        linear-gradient(var(--farbe-text), var(--farbe-text)) top right / 1px 1.5rem no-repeat,
-        linear-gradient(var(--farbe-text), var(--farbe-text)) bottom left / 1.5rem 1px no-repeat,
-        linear-gradient(var(--farbe-text), var(--farbe-text)) bottom left / 1px 1.5rem no-repeat,
-        linear-gradient(var(--farbe-text), var(--farbe-text)) bottom right / 1.5rem 1px no-repeat,
-        linear-gradient(var(--farbe-text), var(--farbe-text)) bottom right / 1px 1.5rem no-repeat;
-    opacity: 0.7;
 }
 
 .portfolio__pfeil {
@@ -116,18 +171,118 @@ p {
     grid-column: 5;
 }
 
-.portfolio__fuss nav {
+.portfolio__zahlen {
     grid-column: 6 / 11;
     justify-self: end;
     white-space: nowrap;
     font-size: var(--schrift-kleinst);
 }
 
-.portfolio__fuss nav::before {
-    display: block;
-    margin-bottom: 0.25rem;
+.portfolio__zahlen ol {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.portfolio__zahl {
+    position: relative;
+    text-align: center;
+}
+
+.portfolio__zahl a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.portfolio__zahl--aktiv::before {
+    position: absolute;
+    bottom: calc(100% + 0.25rem);
+    left: 50%;
     content: "▾";
-    text-align: left;
+    transform: translateX(-50%);
+}
+
+/* Komponenten: Projektgalerie mit einem unvergrösserten Foto pro Ansicht */
+.projektgalerie {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background-color: var(--farbe-buehne);
+}
+
+.projektgalerie__streifen {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+}
+
+.projektgalerie__streifen::-webkit-scrollbar {
+    display: none;
+}
+
+.projektgalerie__seite {
+    display: grid;
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.projektgalerie__foto {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.projektgalerie__kopf,
+.projektgalerie__fuss {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.projektgalerie__kopf {
+    top: 0;
+}
+
+.projektgalerie__fuss {
+    bottom: 0;
+}
+
+.projektgalerie__zahlen,
+.projektgalerie__pfeil {
+    pointer-events: auto;
+}
+
+.projektgalerie__pfeil {
+    z-index: 3;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.projektgalerie__pfeil:disabled {
+    opacity: 0.35;
+    cursor: default;
 }
 
 /* Hilfsklassen: Auf schmalen Fenstern erhält die Statuszeile ein engeres Raster */
@@ -143,19 +298,15 @@ p {
         grid-column: 6;
     }
 
-    .portfolio__fuss nav {
+    .portfolio__zahlen {
         grid-column: 7 / 11;
         font-size: var(--schrift-klein);
-    }
-
-    .portfolio__fokus {
-        width: 3.75rem;
     }
 
     .portfolio__bild {
         /* Der enge Ausschnitt legt das Auge nach rechts unten und die Haare nach links oben. */
         inset: auto;
-        top: -220%;
+        top: -230%;
         left: -110%;
         width: 400%;
         height: auto;
