@@ -105,6 +105,8 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     const seiten = Array.from(galerie.querySelectorAll(".projektgalerie__seite"));
     let sichtbareSeite = -1;
     let wischstart = null;
+    let radbewegung = 0;
+    let radtimer = null;
 
     if (!streifen || !zaehler || !rueckwaerts || !vorwaerts || seiten.length === 0) {
         return;
@@ -136,6 +138,26 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     });
 
     streifen.addEventListener("scroll", aktualisiereZaehler, { passive: true });
+    streifen.addEventListener("wheel", (ereignis) => {
+        // Trackpads melden einen Wisch nach links als horizontale Scrollbewegung.
+        if (Math.abs(ereignis.deltaX) <= Math.abs(ereignis.deltaY)) {
+            return;
+        }
+
+        ereignis.preventDefault();
+        radbewegung += ereignis.deltaX;
+        window.clearTimeout(radtimer);
+        radtimer = window.setTimeout(() => {
+            if (Math.abs(radbewegung) >= 12) {
+                const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
+                const richtung = radbewegung > 0 ? 1 : -1;
+                const zielseite = Math.max(0, Math.min(seiten.length - 1, aktuelleSeite + richtung));
+                streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "smooth" });
+            }
+
+            radbewegung = 0;
+        }, 140);
+    }, { passive: false });
     streifen.addEventListener("pointerdown", (ereignis) => {
         if (ereignis.pointerType === "touch") {
             wischstart = {
