@@ -149,7 +149,8 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
         }
 
         galerie.classList.toggle("projektgalerie--startbild-aktiv", index === 0);
-        rueckwaerts.setAttribute("aria-label", index === 0 ? "Zurück zur Projektübersicht" : "Vorheriges Foto");
+        rueckwaerts.setAttribute("aria-label", "Vorheriges Foto");
+        rueckwaerts.disabled = index === 0;
         vorwaerts.disabled = index === seiten.length - 1;
     }
 
@@ -164,7 +165,6 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
 
     rueckwaerts.addEventListener("click", () => {
         if (sichtbareSeite === 0) {
-            window.location.href = galerie.dataset.uebersicht;
             return;
         }
 
