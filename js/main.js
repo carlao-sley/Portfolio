@@ -120,8 +120,7 @@ if (cursorRegel && maskenRegel) {
     });
 }
 
-// Die native horizontale Scrollfläche funktioniert durch Wischen; diese Regeln
-// halten Zähler, Pfeile und Tastatursteuerung mit dem sichtbaren Foto synchron.
+// Wischbewegungen steuern Fotos und Projekte; diese Regeln halten Zähler und Pfeile synchron.
 document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     const streifen = galerie.querySelector(".projektgalerie__streifen");
     const zaehler = galerie.querySelector(".projektgalerie__zaehler");
@@ -150,8 +149,14 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
 
         galerie.classList.toggle("projektgalerie--startbild-aktiv", index === 0);
         rueckwaerts.setAttribute("aria-label", "Vorheriges Foto");
-        rueckwaerts.disabled = index === 0;
-        vorwaerts.disabled = index === seiten.length - 1;
+        rueckwaerts.disabled = seiten.length === 1;
+        vorwaerts.disabled = seiten.length === 1;
+    }
+
+    function wechsleFoto(richtung) {
+        const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
+        const zielseite = (aktuelleSeite + richtung + seiten.length) % seiten.length;
+        streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "instant" });
     }
 
     function wechsleProjekt(richtung) {
@@ -164,15 +169,11 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     }
 
     rueckwaerts.addEventListener("click", () => {
-        if (sichtbareSeite === 0) {
-            return;
-        }
-
-        streifen.scrollBy({ left: -streifen.clientWidth, behavior: "instant" });
+        wechsleFoto(-1);
     });
 
     vorwaerts.addEventListener("click", () => {
-        streifen.scrollBy({ left: streifen.clientWidth, behavior: "instant" });
+        wechsleFoto(1);
     });
 
     streifen.addEventListener("scroll", aktualisiereZaehler, { passive: true });
@@ -198,9 +199,7 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
                 if (radachse === "senkrecht") {
                     wechsleProjekt(richtung);
                 } else {
-                    const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
-                    const zielseite = Math.max(0, Math.min(seiten.length - 1, aktuelleSeite + richtung));
-                    streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "instant" });
+                    wechsleFoto(richtung);
                 }
             }
 
@@ -227,10 +226,7 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
         wischstart = null;
 
         if (Math.abs(bewegungX) >= 50 && Math.abs(bewegungX) > Math.abs(bewegungY) * 1.2) {
-            const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
-            const richtung = bewegungX < 0 ? 1 : -1;
-            const zielseite = Math.max(0, Math.min(seiten.length - 1, aktuelleSeite + richtung));
-            streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "instant" });
+            wechsleFoto(bewegungX < 0 ? 1 : -1);
         } else if (Math.abs(bewegungY) >= 50 && Math.abs(bewegungY) > Math.abs(bewegungX) * 1.2) {
             wechsleProjekt(bewegungY < 0 ? 1 : -1);
         }
@@ -241,10 +237,7 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     streifen.addEventListener("keydown", (ereignis) => {
         if (ereignis.key === "ArrowLeft" || ereignis.key === "ArrowRight") {
             ereignis.preventDefault();
-            streifen.scrollBy({
-                left: ereignis.key === "ArrowLeft" ? -streifen.clientWidth : streifen.clientWidth,
-                behavior: "smooth"
-            });
+            wechsleFoto(ereignis.key === "ArrowLeft" ? -1 : 1);
         }
     });
 
