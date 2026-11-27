@@ -120,6 +120,7 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
             sichtbareSeite = index;
         }
 
+        galerie.classList.toggle("projektgalerie--startbild-aktiv", index === 0);
         rueckwaerts.setAttribute("aria-label", index === 0 ? "Zurück zur Projektübersicht" : "Vorheriges Foto");
         vorwaerts.disabled = index === seiten.length - 1;
     }

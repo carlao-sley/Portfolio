@@ -241,6 +241,10 @@ p {
     scroll-snap-stop: always;
 }
 
+.projektgalerie__seite--startbild {
+    place-items: stretch;
+}
+
 .projektgalerie__foto {
     display: block;
     width: auto;
@@ -284,6 +288,12 @@ p {
 .projektgalerie__pfeil:disabled {
     opacity: 0.35;
     cursor: default;
+}
+
+.projektgalerie--startbild-aktiv > .projektgalerie__kopf,
+.projektgalerie--startbild-aktiv > .projektgalerie__fuss,
+.projektgalerie--startbild-aktiv > .projektgalerie__pfeil {
+    display: none;
 }
 
 /* Hilfsklassen: Auf schmalen Fenstern erhält die Statuszeile ein engeres Raster */
