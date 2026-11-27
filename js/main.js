@@ -32,6 +32,31 @@ const maskenRegel = findeCssRegel(".portfolio__bild--scharf");
 // Ein Wisch nach links auf einem Titelbild öffnet die Fotoübersicht des Projekts.
 portfolioSeiten.forEach((portfolio) => {
     let startpunkt = null;
+    let radbewegung = 0;
+    let radtimer = null;
+
+    // Auf der Übersicht öffnet ein horizontaler Trackpad-Wisch das Projekt.
+    portfolio.addEventListener("wheel", (ereignis) => {
+        if (ereignis.deltaX <= 0 || Math.abs(ereignis.deltaX) <= Math.abs(ereignis.deltaY)) {
+            return;
+        }
+
+        const galerieAdresse = portfolio.dataset.galerie;
+        if (!galerieAdresse) {
+            return;
+        }
+
+        ereignis.preventDefault();
+        radbewegung += ereignis.deltaX;
+        window.clearTimeout(radtimer);
+        radtimer = window.setTimeout(() => {
+            if (radbewegung >= 12) {
+                window.location.href = galerieAdresse;
+            }
+
+            radbewegung = 0;
+        }, 140);
+    }, { passive: false });
 
     portfolio.addEventListener("pointerdown", (ereignis) => {
         if (ereignis.pointerType === "touch") {
