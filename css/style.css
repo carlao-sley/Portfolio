@@ -8,9 +8,7 @@
     --cursor-schenkel: 1.75rem;
     --linienstaerke: 1px;
     --bild-weichzeichnung: 0.75rem;
-    --maske-breite: 14rem;
-    --maske-hoehe: 11rem;
-    --maske-kern: 62%;
+    --maske-radius: 14rem;
     --farbe-buehne: #171717;
 }
 
@@ -51,9 +49,9 @@ p {
 .portfolio__bild {
     position: absolute;
     z-index: -2;
-    inset: -8%;
-    width: 116%;
-    height: 116%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     object-position: 68% 48%;
     filter: blur(var(--bild-weichzeichnung)) brightness(0.78);
@@ -66,8 +64,8 @@ p {
     z-index: -1;
     filter: brightness(0.78);
     opacity: 0;
-    -webkit-mask-image: radial-gradient(ellipse var(--maske-breite) var(--maske-hoehe) at var(--maske-x) var(--maske-y), #000 var(--maske-kern), transparent 100%);
-    mask-image: radial-gradient(ellipse var(--maske-breite) var(--maske-hoehe) at var(--maske-x) var(--maske-y), #000 var(--maske-kern), transparent 100%);
+    -webkit-mask-image: radial-gradient(circle var(--maske-radius) at var(--maske-x) var(--maske-y), #000 100%, transparent 100%);
+    mask-image: radial-gradient(circle var(--maske-radius) at var(--maske-x) var(--maske-y), #000 100%, transparent 100%);
     transition: opacity 150ms ease;
 }
 
@@ -315,12 +313,12 @@ p {
     }
 
     .portfolio__bild {
-        /* Der enge Ausschnitt legt das Auge nach rechts unten und die Haare nach links oben. */
+        /* Ein kleiner Überstand verhindert sichtbare Ränder beim Zuschneiden. */
         inset: auto;
-        top: -230%;
-        left: -110%;
-        width: 400%;
-        height: auto;
+        top: -3vh;
+        left: -3vw;
+        width: calc(100% + 6vw);
+        height: calc(100% + 6vh);
         transform: none;
     }
 }
