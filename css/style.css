@@ -1,0 +1,78 @@
+body {
+    margin: 0;
+}
+
+.navigation {
+    position: relative;
+    z-index: 1;
+    padding: 0 32px 0 32px;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(12, 1fr);
+}
+
+.navigation-elemente {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+    min-height: 100vh;
+    align-content: space-between;
+}
+
+.navigation-elemente > :nth-child(1) {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.navigation-elemente > :nth-child(2) {
+    grid-column: 7;
+    grid-row: 1;
+    justify-self: start;
+}
+
+.navigation-elemente > :nth-child(3) {
+    grid-column: 7;
+    grid-row: 1;
+    justify-self: end;
+}
+
+.navigation-elemente > :nth-child(4) {
+    grid-column: 11;
+    grid-row: 1;
+    justify-self: start;
+}
+
+.navigation-elemente > :nth-child(5) {
+    grid-column: 11;
+    grid-row: 1;
+    justify-self: end;
+}
+
+.navigation-elemente > :nth-child(6) {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+}
+
+.navigation-elemente > :nth-child(7) {
+    grid-column: 7;
+    grid-row: 2;
+    justify-self: start;
+}
+
+.navigation-elemente > :nth-child(8) {
+    grid-column: 8 / 12;
+    grid-row: 2;
+    justify-self: end;
+}
+
+.image {
+    position: fixed;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(3);
+    pointer-events: none;
+}
+
