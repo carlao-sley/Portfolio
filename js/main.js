@@ -29,6 +29,49 @@ function findeCssRegel(waehler) {
 const cursorRegel = findeCssRegel(".portfolio--cursoraktiv");
 const maskenRegel = findeCssRegel(".portfolio__bild--scharf");
 
+// Eine gemeinsame Kopf- und Fusszeile zeigt immer das Projekt in der Fenstermitte.
+const portfolioTitel = document.querySelector(".portfolio__titel");
+const portfolioZaehler = document.querySelector(".portfolio__zaehler");
+const projektLinks = Array.from(document.querySelectorAll(".portfolio__zahlen a"));
+const projektZurueck = document.querySelector(".portfolio__anzeige .portfolio__pfeil--zurueck");
+const projektWeiter = document.querySelector(".portfolio__anzeige .portfolio__pfeil--weiter");
+
+if (portfolioTitel && portfolioZaehler && projektLinks.length && projektZurueck && projektWeiter) {
+    function aktualisiereAnzeige(portfolio) {
+        const projektIndex = Array.from(portfolioSeiten).indexOf(portfolio);
+        const vorherigesProjekt = portfolioSeiten[(projektIndex - 1 + portfolioSeiten.length) % portfolioSeiten.length];
+
+        portfolioTitel.textContent = portfolio.dataset.titel;
+        portfolioZaehler.textContent = `1/${portfolio.dataset.umfang}`;
+        projektZurueck.href = `#${vorherigesProjekt.id}`;
+        projektWeiter.href = portfolio.dataset.galerie;
+
+        projektLinks.forEach((link, index) => {
+            const istAktiv = index === projektIndex;
+            link.parentElement.classList.toggle("portfolio__zahl--aktiv", istAktiv);
+
+            if (istAktiv) {
+                link.setAttribute("aria-current", "page");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    }
+
+    const projektBeobachter = new IntersectionObserver((eintraege) => {
+        const sichtbaresProjekt = eintraege
+            .filter((eintrag) => eintrag.isIntersecting)
+            .sort((eintragA, eintragB) => eintragB.intersectionRatio - eintragA.intersectionRatio)[0];
+
+        if (sichtbaresProjekt) {
+            aktualisiereAnzeige(sichtbaresProjekt.target);
+        }
+    }, { threshold: 0.5 });
+
+    portfolioSeiten.forEach((portfolio) => projektBeobachter.observe(portfolio));
+    aktualisiereAnzeige(portfolioSeiten[0]);
+}
+
 // Ein Wisch nach links auf einem Titelbild öffnet die Fotoübersicht des Projekts.
 portfolioSeiten.forEach((portfolio) => {
     let startpunkt = null;

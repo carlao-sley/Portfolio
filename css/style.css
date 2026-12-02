@@ -57,6 +57,22 @@ p {
     filter: blur(var(--bild-weichzeichnung)) brightness(0.78);
 }
 
+.portfolio__bild--oberkante {
+    object-position: 68% top;
+}
+
+.portfolio__bild--originalgroesse {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform: translate(-50%, -50%);
+}
+
 .portfolio__bild--scharf {
     /* Die zweite Bildebene zeigt durch die Maske nur den Bereich um den Cursor scharf. */
     --maske-x: -1000px;
@@ -108,6 +124,16 @@ p {
 }
 
 /* Komponenten: Kopf, Navigation und Statuszeile */
+.portfolio__anzeige {
+    position: fixed;
+    z-index: 3;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
+    pointer-events: none;
+}
+
 .portfolio__kopf,
 .portfolio__fuss {
     grid-column: 1 / -1;
@@ -116,6 +142,12 @@ p {
     align-items: center;
     padding-right: var(--abstand-1);
     padding-left: var(--abstand-1);
+}
+
+.portfolio__anzeige .portfolio__kopf,
+.portfolio__anzeige .portfolio__fuss,
+.portfolio__anzeige .portfolio__pfeil {
+    pointer-events: auto;
 }
 
 .portfolio__kopf {
@@ -320,5 +352,21 @@ p {
         width: calc(100% + 6vw);
         height: calc(100% + 6vh);
         transform: none;
+    }
+
+    .portfolio__bild--oberkante {
+        top: 0;
+        height: calc(100% + 3vh);
+    }
+
+    .portfolio__bild--originalgroesse {
+        inset: auto;
+        top: 50%;
+        left: 50%;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        transform: translate(-50%, -50%);
     }
 }
