@@ -321,6 +321,7 @@ p {
 .projektgalerie__streifen {
     grid-column: 1 / -1;
     grid-row: 1;
+    container-type: inline-size;
     display: flex;
     width: 100%;
     height: 100%;
@@ -432,6 +433,17 @@ p {
     overflow-wrap: anywhere;
 }
 
+.projektgalerie__startlink {
+    color: inherit;
+    text-decoration: none;
+    pointer-events: auto;
+}
+
+.projektgalerie__startlink:focus-visible {
+    outline: var(--linienstaerke) solid currentColor;
+    outline-offset: var(--abstand-zahlen);
+}
+
 .projektgalerie__fuss .portfolio__projektlink {
     pointer-events: auto;
 }
@@ -461,6 +473,51 @@ p {
 .projektgalerie__pfeil:disabled {
     opacity: 0.35;
     cursor: default;
+}
+
+/* Die übrigen Galerien verwenden dieselbe Bildfläche wie Photography. */
+.projektgalerie--abgestimmt .projektgalerie__foto {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.projektgalerie--abgestimmt .projektgalerie__foto--uhrzeigersinn,
+.projektgalerie--abgestimmt .projektgalerie__foto--gegenuhrzeigersinn,
+.projektgalerie--abgestimmt .projektgalerie__foto--halbgedreht {
+    width: auto;
+    height: auto;
+}
+
+.projektgalerie--abgestimmt .projektgalerie__foto--uhrzeigersinn,
+.projektgalerie--abgestimmt .projektgalerie__foto--gegenuhrzeigersinn {
+    max-width: 100%;
+    max-height: 60cqw;
+}
+
+.projektgalerie--profil .projektgalerie__foto--uhrzeigersinn,
+.projektgalerie--profil .projektgalerie__foto--gegenuhrzeigersinn {
+    max-height: 50cqw;
+}
+
+.projektgalerie__seite--informationen {
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    place-items: stretch;
+}
+
+.projektgalerie__texte {
+    grid-column: 1 / -1;
+    align-self: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--abstand-1);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.75rem;
+    line-height: 1.15;
+}
+
+.projektgalerie__text {
+    grid-column: 1 / -1;
 }
 
 /* Variante: Das persönliche Projekt zeigt das Portrait links und lässt rechts Platz. */
@@ -493,6 +550,11 @@ p {
 
     .projektgalerie__seite {
         grid-template-columns: minmax(0, 1fr) minmax(0, 4fr) minmax(0, 1fr);
+    }
+
+    .projektgalerie--abgestimmt .projektgalerie__foto--uhrzeigersinn,
+    .projektgalerie--abgestimmt .projektgalerie__foto--gegenuhrzeigersinn {
+        max-height: 66.6667cqw;
     }
 
     .portfolio__anzeige .portfolio__kopf,
@@ -561,6 +623,27 @@ p {
         max-width: 100%;
         max-height: 100%;
         transform: translate(-50%, -50%);
+    }
+}
+
+@media (min-width: 64rem) {
+    .projektgalerie__texte {
+        grid-template-columns: repeat(24, minmax(0, 1fr));
+        column-gap: var(--abstand-1);
+        row-gap: 0;
+        font-size: 1rem;
+    }
+
+    .projektgalerie__text--de {
+        grid-column: 3 / 9;
+    }
+
+    .projektgalerie__text--en {
+        grid-column: 10 / 16;
+    }
+
+    .projektgalerie__text--fr {
+        grid-column: 17 / 23;
     }
 }
 

@@ -81,10 +81,12 @@ document.querySelectorAll(".projekte .portfolio").forEach((portfolio) => {
     });
 });
 
-// Nur ein Klick auf «Projekte» soll beim Zurückkehren das ausgewählte Projekt behalten.
+// Titel und Projects-Link behalten beim Zurückkehren das ausgewählte Projekt.
 const startseite = document.querySelector(".projekte");
 const ruecksprungSchluessel = "portfolio-projekt-ruecksprung";
-document.querySelectorAll(".projektgalerie__fuss .portfolio__projektlink").forEach((link) => {
+document.querySelectorAll(
+    ".projektgalerie__fuss .portfolio__projektlink, .projektgalerie__kopf .projektgalerie__startlink"
+).forEach((link) => {
     link.addEventListener("click", () => {
         try {
             sessionStorage.setItem(ruecksprungSchluessel, "ja");
