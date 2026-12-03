@@ -33,18 +33,13 @@ const maskenRegel = findeCssRegel(".portfolio__bild--scharf");
 const portfolioTitel = document.querySelector(".portfolio__titel");
 const portfolioZaehler = document.querySelector(".portfolio__zaehler");
 const projektLinks = Array.from(document.querySelectorAll(".portfolio__zahlen a"));
-const projektZurueck = document.querySelector(".portfolio__anzeige .portfolio__pfeil--zurueck");
-const projektWeiter = document.querySelector(".portfolio__anzeige .portfolio__pfeil--weiter");
 
-if (portfolioTitel && portfolioZaehler && projektLinks.length && projektZurueck && projektWeiter) {
+if (portfolioTitel && portfolioZaehler && projektLinks.length) {
     function aktualisiereAnzeige(portfolio) {
         const projektIndex = Array.from(portfolioSeiten).indexOf(portfolio);
-        const vorherigesProjekt = portfolioSeiten[(projektIndex - 1 + portfolioSeiten.length) % portfolioSeiten.length];
 
         portfolioTitel.textContent = portfolio.dataset.titel;
         portfolioZaehler.textContent = `1/${portfolio.dataset.umfang}`;
-        projektZurueck.href = `#${vorherigesProjekt.id}`;
-        projektWeiter.href = portfolio.dataset.galerie;
 
         projektLinks.forEach((link, index) => {
             const istAktiv = index === projektIndex;
@@ -72,62 +67,10 @@ if (portfolioTitel && portfolioZaehler && projektLinks.length && projektZurueck 
     aktualisiereAnzeige(portfolioSeiten[0]);
 }
 
-// Ein Wisch nach links auf einem Titelbild öffnet die Fotoübersicht des Projekts.
-portfolioSeiten.forEach((portfolio) => {
-    let startpunkt = null;
-    let radbewegung = 0;
-    let radtimer = null;
-
-    // Auf der Übersicht öffnet ein horizontaler Trackpad-Wisch das Projekt.
-    portfolio.addEventListener("wheel", (ereignis) => {
-        if (ereignis.deltaX <= 0 || Math.abs(ereignis.deltaX) <= Math.abs(ereignis.deltaY)) {
-            return;
-        }
-
-        const galerieAdresse = portfolio.dataset.galerie;
-        if (!galerieAdresse) {
-            return;
-        }
-
-        ereignis.preventDefault();
-        radbewegung += ereignis.deltaX;
-        window.clearTimeout(radtimer);
-        radtimer = window.setTimeout(() => {
-            if (radbewegung >= 12) {
-                window.location.href = galerieAdresse;
-            }
-
-            radbewegung = 0;
-        }, 80);
-    }, { passive: false });
-
-    portfolio.addEventListener("pointerdown", (ereignis) => {
-        if (ereignis.pointerType === "touch") {
-            startpunkt = {
-                x: ereignis.clientX,
-                y: ereignis.clientY,
-                id: ereignis.pointerId
-            };
-        }
-    });
-
-    portfolio.addEventListener("pointerup", (ereignis) => {
-        if (!startpunkt || startpunkt.id !== ereignis.pointerId) {
-            return;
-        }
-
-        const bewegungX = ereignis.clientX - startpunkt.x;
-        const bewegungY = ereignis.clientY - startpunkt.y;
-        const galerieAdresse = portfolio.dataset.galerie;
-        startpunkt = null;
-
-        if (galerieAdresse && bewegungX < -70 && Math.abs(bewegungX) > Math.abs(bewegungY) * 1.2) {
-            window.location.href = galerieAdresse;
-        }
-    });
-
-    portfolio.addEventListener("pointercancel", () => {
-        startpunkt = null;
+// Ein Klick auf ein Startbild öffnet die passende Projektgalerie.
+document.querySelectorAll(".projekte .portfolio").forEach((portfolio) => {
+    portfolio.addEventListener("click", () => {
+        window.location.href = portfolio.dataset.galerie;
     });
 });
 
@@ -163,20 +106,17 @@ if (cursorRegel && maskenRegel) {
     });
 }
 
-// Wischbewegungen steuern Fotos und Projekte; diese Regeln halten Zähler und Pfeile synchron.
+// Waagrechte Wischbewegungen blättern durch Fotos; Klicks führen zurück zur Übersicht.
 document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     const streifen = galerie.querySelector(".projektgalerie__streifen");
     const zaehler = galerie.querySelector(".projektgalerie__zaehler");
     const rueckwaerts = galerie.querySelector(".projektgalerie__pfeil--zurueck");
     const vorwaerts = galerie.querySelector(".projektgalerie__pfeil--weiter");
     const seiten = Array.from(galerie.querySelectorAll(".projektgalerie__seite"));
-    const projektLinks = Array.from(galerie.querySelectorAll(".projektgalerie__fuss .portfolio__zahlen a"));
-    const projektIndex = projektLinks.findIndex((link) => link.getAttribute("aria-current") === "page");
     let sichtbareSeite = -1;
     let wischstart = null;
-    let radbewegung = 0;
-    let radachse = null;
-    let radtimer = null;
+    let klickNachWisch = false;
+    let wischklickTimer = null;
 
     if (!streifen || !zaehler || !rueckwaerts || !vorwaerts || seiten.length === 0) {
         return;
@@ -190,29 +130,26 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
             sichtbareSeite = index;
         }
 
-        galerie.classList.toggle("projektgalerie--startbild-aktiv", index === 0);
-        rueckwaerts.setAttribute("aria-label", "Vorheriges Foto");
-        rueckwaerts.disabled = seiten.length === 1;
+        rueckwaerts.setAttribute("aria-label", "Zurück zur Projektübersicht");
         vorwaerts.disabled = seiten.length === 1;
     }
 
     function wechsleFoto(richtung) {
         const aktuelleSeite = Math.round(streifen.scrollLeft / streifen.clientWidth);
         const zielseite = (aktuelleSeite + richtung + seiten.length) % seiten.length;
-        streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "instant" });
+        streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "smooth" });
     }
 
-    function wechsleProjekt(richtung) {
-        if (projektIndex < 0 || projektLinks.length < 2) {
-            return;
-        }
-
-        const zielindex = (projektIndex + richtung + projektLinks.length) % projektLinks.length;
-        window.location.href = projektLinks[zielindex].href;
+    function unterdrueckeKlickNachWisch() {
+        klickNachWisch = true;
+        window.clearTimeout(wischklickTimer);
+        wischklickTimer = window.setTimeout(() => {
+            klickNachWisch = false;
+        }, 300);
     }
 
     rueckwaerts.addEventListener("click", () => {
-        wechsleFoto(-1);
+        window.location.href = galerie.dataset.uebersicht;
     });
 
     vorwaerts.addEventListener("click", () => {
@@ -220,36 +157,14 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     });
 
     streifen.addEventListener("scroll", aktualisiereZaehler, { passive: true });
-    streifen.addEventListener("wheel", (ereignis) => {
-        const achse = Math.abs(ereignis.deltaX) > Math.abs(ereignis.deltaY) ? "waagrecht" : "senkrecht";
-        const bewegung = achse === "waagrecht" ? ereignis.deltaX : ereignis.deltaY;
-
-        if (bewegung === 0 || Math.abs(ereignis.deltaX) === Math.abs(ereignis.deltaY)) {
+    streifen.addEventListener("click", () => {
+        if (klickNachWisch) {
+            klickNachWisch = false;
             return;
         }
 
-        ereignis.preventDefault();
-        if (radachse !== achse) {
-            radbewegung = 0;
-            radachse = achse;
-        }
-        radbewegung += bewegung;
-        window.clearTimeout(radtimer);
-        radtimer = window.setTimeout(() => {
-            if (Math.abs(radbewegung) >= 12) {
-                const richtung = radbewegung > 0 ? 1 : -1;
-
-                if (radachse === "senkrecht") {
-                    wechsleProjekt(richtung);
-                } else {
-                    wechsleFoto(richtung);
-                }
-            }
-
-            radbewegung = 0;
-            radachse = null;
-        }, 80);
-    }, { passive: false });
+        window.location.href = galerie.dataset.uebersicht;
+    });
     streifen.addEventListener("pointerdown", (ereignis) => {
         if (ereignis.pointerType === "touch") {
             wischstart = {
@@ -268,13 +183,14 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
         const bewegungY = ereignis.clientY - wischstart.y;
         wischstart = null;
 
-        if (Math.abs(bewegungX) >= 50 && Math.abs(bewegungX) > Math.abs(bewegungY) * 1.2) {
-            wechsleFoto(bewegungX < 0 ? 1 : -1);
-        } else if (Math.abs(bewegungY) >= 50 && Math.abs(bewegungY) > Math.abs(bewegungX) * 1.2) {
-            wechsleProjekt(bewegungY < 0 ? 1 : -1);
+        if (Math.abs(bewegungX) >= 50 || Math.abs(bewegungY) >= 50) {
+            unterdrueckeKlickNachWisch();
         }
     });
     streifen.addEventListener("pointercancel", () => {
+        if (wischstart) {
+            unterdrueckeKlickNachWisch();
+        }
         wischstart = null;
     });
     streifen.addEventListener("keydown", (ereignis) => {
