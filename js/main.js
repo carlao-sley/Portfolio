@@ -117,6 +117,12 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     let wischstart = null;
     let klickNachWisch = false;
     let wischklickTimer = null;
+    let scrollradGesperrt = false;
+    let scrollradDistanz = 0;
+    let scrollradTimer = null;
+    const scrollradSchwelle = 80;
+    const scrollradSperrzeit = 60;
+    const scrollradRuecksetzzeit = 150;
 
     if (!streifen || !zaehler || !rueckwaerts || !vorwaerts || seiten.length === 0) {
         return;
@@ -157,6 +163,35 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     });
 
     streifen.addEventListener("scroll", aktualisiereZaehler, { passive: true });
+    streifen.addEventListener("wheel", (ereignis) => {
+        // Vertikales Scrollen blättert; horizontale Trackpad-Bewegungen bleiben unverändert.
+        if (Math.abs(ereignis.deltaY) <= Math.abs(ereignis.deltaX)) {
+            return;
+        }
+
+        ereignis.preventDefault();
+        if (scrollradGesperrt) {
+            window.clearTimeout(scrollradTimer);
+            scrollradTimer = window.setTimeout(() => {
+                scrollradGesperrt = false;
+                scrollradDistanz = 0;
+            }, scrollradSperrzeit);
+            return;
+        }
+
+        scrollradDistanz += ereignis.deltaY;
+        if (Math.abs(scrollradDistanz) >= scrollradSchwelle) {
+            scrollradGesperrt = true;
+            wechsleFoto(scrollradDistanz > 0 ? 1 : -1);
+            scrollradDistanz = 0;
+        }
+
+        window.clearTimeout(scrollradTimer);
+        scrollradTimer = window.setTimeout(() => {
+            scrollradGesperrt = false;
+            scrollradDistanz = 0;
+        }, scrollradGesperrt ? scrollradSperrzeit : scrollradRuecksetzzeit);
+    }, { passive: false });
     streifen.addEventListener("click", () => {
         if (klickNachWisch) {
             klickNachWisch = false;
