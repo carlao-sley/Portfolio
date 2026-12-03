@@ -31,18 +31,20 @@ const maskenRegel = findeCssRegel(".portfolio__bild--scharf");
 
 // Eine gemeinsame Kopf- und Fusszeile zeigt immer das Projekt in der Fenstermitte.
 const portfolioTitel = document.querySelector(".portfolio__titel");
+const portfolioNummer = document.querySelector(".portfolio__projektnummer");
 const portfolioZaehler = document.querySelector(".portfolio__zaehler");
 const projektLinks = Array.from(document.querySelectorAll(".portfolio__zahlen a"));
+const persoenlichLink = document.querySelector(".portfolio__persoenlich");
 
-if (portfolioTitel && portfolioZaehler && projektLinks.length) {
+if (portfolioTitel && portfolioNummer && portfolioZaehler && projektLinks.length) {
     function aktualisiereAnzeige(portfolio) {
-        const projektIndex = Array.from(portfolioSeiten).indexOf(portfolio);
-
+        const projektnummer = portfolio.dataset.projektnummer;
         portfolioTitel.textContent = portfolio.dataset.titel;
+        portfolioNummer.textContent = projektnummer || "";
         portfolioZaehler.textContent = `1/${portfolio.dataset.umfang}`;
 
-        projektLinks.forEach((link, index) => {
-            const istAktiv = index === projektIndex;
+        projektLinks.forEach((link) => {
+            const istAktiv = link.getAttribute("href") === `#${portfolio.id}`;
             link.parentElement.classList.toggle("portfolio__zahl--aktiv", istAktiv);
 
             if (istAktiv) {
@@ -51,6 +53,11 @@ if (portfolioTitel && portfolioZaehler && projektLinks.length) {
                 link.removeAttribute("aria-current");
             }
         });
+
+        if (persoenlichLink) {
+            persoenlichLink.hidden = !projektnummer;
+            persoenlichLink.removeAttribute("aria-current");
+        }
     }
 
     const projektBeobachter = new IntersectionObserver((eintraege) => {
@@ -73,6 +80,113 @@ document.querySelectorAll(".projekte .portfolio").forEach((portfolio) => {
         window.location.href = portfolio.dataset.galerie;
     });
 });
+
+// Nur ein Klick auf «Projekte» soll beim Zurückkehren das ausgewählte Projekt behalten.
+const startseite = document.querySelector(".projekte");
+const ruecksprungSchluessel = "portfolio-projekt-ruecksprung";
+document.querySelectorAll(".projektgalerie__fuss .portfolio__projektlink").forEach((link) => {
+    link.addEventListener("click", () => {
+        try {
+            sessionStorage.setItem(ruecksprungSchluessel, "ja");
+        } catch (fehler) {
+            // Der Rücksprung führt auch ohne Sitzungsspeicher über den Link zurück.
+        }
+    });
+});
+
+let kamAusGalerieZurueck = false;
+const startseitenHash = window.location.hash;
+
+if (startseite) {
+    history.scrollRestoration = "manual";
+    let ruecksprungMarkiert = false;
+
+    try {
+        ruecksprungMarkiert = sessionStorage.getItem(ruecksprungSchluessel) === "ja";
+        sessionStorage.removeItem(ruecksprungSchluessel);
+    } catch (fehler) {
+        // Ohne Sitzungsspeicher startet die Website sicherheitshalber oben.
+    }
+
+    const zielProjekt = /^#projekt-\d+$/.test(startseitenHash)
+        ? document.querySelector(startseitenHash)
+        : null;
+    kamAusGalerieZurueck = ruecksprungMarkiert && Boolean(zielProjekt);
+
+    if (kamAusGalerieZurueck && zielProjekt) {
+        // Der Link aus der Galerie landet beim richtigen Projekt, der Hash bleibt aber nicht gespeichert.
+        history.replaceState(history.state, "", `${window.location.pathname}${window.location.search}`);
+        requestAnimationFrame(() => zielProjekt.scrollIntoView({ block: "start" }));
+    } else {
+        // Ein erneutes Öffnen startet beim ersten Projekt statt an einer alten Scrollposition.
+        if (startseitenHash) {
+            history.replaceState(history.state, "", `${window.location.pathname}${window.location.search}`);
+        }
+
+        window.scrollTo(0, 0);
+    }
+
+    // pageshow läuft nach einer möglichen Wiederherstellung der alten Browser-Scrollposition.
+    window.addEventListener("pageshow", () => {
+        if (!kamAusGalerieZurueck) {
+            window.scrollTo(0, 0);
+        }
+    }, { once: true });
+}
+
+// Beim ersten Besuch zeigt eine kleine Bewegung, dass die Startseite nach unten weitergeht.
+const scrollHinweisSchluessel = "portfolio-scrollhinweis-gezeigt";
+let scrollHinweisSchonGezeigt = false;
+
+try {
+    scrollHinweisSchonGezeigt = sessionStorage.getItem(scrollHinweisSchluessel) === "ja";
+} catch (fehler) {
+    // Falls der Browser den Sitzungsspeicher sperrt, bleibt der Hinweis trotzdem nutzbar.
+}
+
+if (
+    startseite &&
+    !kamAusGalerieZurueck &&
+    !window.location.hash &&
+    window.scrollY === 0 &&
+    !scrollHinweisSchonGezeigt &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+    try {
+        sessionStorage.setItem(scrollHinweisSchluessel, "ja");
+    } catch (fehler) {
+        // Ohne Sitzungsspeicher erscheint der Hinweis einmal bei jedem Seitenaufruf.
+    }
+
+    const htmlElement = document.documentElement;
+    const scrollHinweisEreignisse = ["wheel", "touchstart", "pointerdown", "keydown"];
+    let scrollHinweisTimer;
+
+    function beendeScrollHinweis() {
+        window.clearTimeout(scrollHinweisTimer);
+        // Eine echte Eingabe soll die automatische Bewegung sofort stoppen.
+        window.scrollTo(0, window.scrollY);
+        htmlElement.classList.remove("portfolio--scrollhinweis");
+        scrollHinweisEreignisse.forEach((ereignis) => {
+            window.removeEventListener(ereignis, beendeScrollHinweis);
+        });
+    }
+
+    scrollHinweisEreignisse.forEach((ereignis) => {
+        window.addEventListener(ereignis, beendeScrollHinweis, { once: true, passive: true });
+    });
+
+    htmlElement.classList.add("portfolio--scrollhinweis");
+    const scrollHinweisStrecke = Math.min(48, Math.max(24, window.innerHeight * 0.06));
+
+    scrollHinweisTimer = window.setTimeout(() => {
+        window.scrollTo({ top: scrollHinweisStrecke, behavior: "smooth" });
+        scrollHinweisTimer = window.setTimeout(() => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            scrollHinweisTimer = window.setTimeout(beendeScrollHinweis, 600);
+        }, 650);
+    }, 900);
+}
 
 if (cursorRegel && maskenRegel) {
     portfolioSeiten.forEach((portfolio) => {
@@ -106,7 +220,7 @@ if (cursorRegel && maskenRegel) {
     });
 }
 
-// Waagrechte Wischbewegungen blättern durch Fotos; Klicks führen zurück zur Übersicht.
+// Wischbewegungen und Pfeile blättern durch die Fotos.
 document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     const streifen = galerie.querySelector(".projektgalerie__streifen");
     const zaehler = galerie.querySelector(".projektgalerie__zaehler");
@@ -115,8 +229,6 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
     const seiten = Array.from(galerie.querySelectorAll(".projektgalerie__seite"));
     let sichtbareSeite = -1;
     let wischstart = null;
-    let klickNachWisch = false;
-    let wischklickTimer = null;
     let scrollradGesperrt = false;
     let scrollradDistanz = 0;
     let scrollradTimer = null;
@@ -136,7 +248,8 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
             sichtbareSeite = index;
         }
 
-        rueckwaerts.setAttribute("aria-label", "Zurück zur Projektübersicht");
+        rueckwaerts.setAttribute("aria-label", "Vorheriges Foto");
+        rueckwaerts.disabled = seiten.length === 1;
         vorwaerts.disabled = seiten.length === 1;
     }
 
@@ -146,16 +259,8 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
         streifen.scrollTo({ left: zielseite * streifen.clientWidth, behavior: "smooth" });
     }
 
-    function unterdrueckeKlickNachWisch() {
-        klickNachWisch = true;
-        window.clearTimeout(wischklickTimer);
-        wischklickTimer = window.setTimeout(() => {
-            klickNachWisch = false;
-        }, 300);
-    }
-
     rueckwaerts.addEventListener("click", () => {
-        window.location.href = galerie.dataset.uebersicht;
+        wechsleFoto(-1);
     });
 
     vorwaerts.addEventListener("click", () => {
@@ -192,14 +297,6 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
             scrollradDistanz = 0;
         }, scrollradGesperrt ? scrollradSperrzeit : scrollradRuecksetzzeit);
     }, { passive: false });
-    streifen.addEventListener("click", () => {
-        if (klickNachWisch) {
-            klickNachWisch = false;
-            return;
-        }
-
-        window.location.href = galerie.dataset.uebersicht;
-    });
     streifen.addEventListener("pointerdown", (ereignis) => {
         if (ereignis.pointerType === "touch") {
             wischstart = {
@@ -218,14 +315,11 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
         const bewegungY = ereignis.clientY - wischstart.y;
         wischstart = null;
 
-        if (Math.abs(bewegungX) >= 50 || Math.abs(bewegungY) >= 50) {
-            unterdrueckeKlickNachWisch();
+        if (Math.abs(bewegungX) >= 50 && Math.abs(bewegungX) > Math.abs(bewegungY)) {
+            wechsleFoto(bewegungX < 0 ? 1 : -1);
         }
     });
     streifen.addEventListener("pointercancel", () => {
-        if (wischstart) {
-            unterdrueckeKlickNachWisch();
-        }
         wischstart = null;
     });
     streifen.addEventListener("keydown", (ereignis) => {
