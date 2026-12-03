@@ -4,12 +4,14 @@
     --schrift-klein: 0.8rem;
     --schrift-kleinst: 0.65rem;
     --abstand-1: 0.75rem;
+    --abstand-2: 2rem;
     --cursor-groesse: 4.5rem;
     --cursor-schenkel: 1.75rem;
     --linienstaerke: 1px;
     --bild-weichzeichnung: 0.75rem;
     --maske-radius: 14rem;
     --farbe-buehne: #171717;
+    --farbe-bildgrund: #ffffff;
 }
 
 /* Basis */
@@ -44,6 +46,10 @@ p {
     scroll-snap-align: start;
     scroll-snap-stop: always;
     touch-action: pan-y;
+}
+
+.projekte .portfolio {
+    cursor: pointer;
 }
 
 .portfolio__bild {
@@ -121,6 +127,10 @@ p {
     .portfolio--cursoraktiv {
         cursor: none;
     }
+
+    .projekte .portfolio--cursoraktiv {
+        cursor: pointer;
+    }
 }
 
 /* Komponenten: Kopf, Navigation und Statuszeile */
@@ -145,8 +155,11 @@ p {
 }
 
 .portfolio__anzeige .portfolio__kopf,
-.portfolio__anzeige .portfolio__fuss,
-.portfolio__anzeige .portfolio__pfeil {
+.portfolio__anzeige .portfolio__fuss {
+    pointer-events: none;
+}
+
+.portfolio__anzeige .portfolio__zahlen {
     pointer-events: auto;
 }
 
@@ -234,13 +247,14 @@ p {
     transform: translateX(-50%);
 }
 
-/* Komponenten: Projektgalerie mit einem unvergrösserten Foto pro Ansicht */
+/* Komponenten: Projektgalerie mit weissem Bildgrund und umlaufendem Rand */
 .projektgalerie {
     position: relative;
     height: 100vh;
     height: 100svh;
     overflow: hidden;
-    background-color: var(--farbe-buehne);
+    background-color: var(--farbe-bildgrund);
+    color: var(--farbe-buehne);
 }
 
 .projektgalerie__streifen {
@@ -250,11 +264,12 @@ p {
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
-    /* Das Script steuert beide Wischrichtungen und verhindert doppelte Browserbewegungen. */
-    touch-action: none;
+    cursor: pointer;
+    /* Der Browser übernimmt das natürliche seitliche Scrollen mit Touch und Trackpad. */
+    touch-action: pan-x;
 }
 
 .projektgalerie__streifen::-webkit-scrollbar {
@@ -263,22 +278,37 @@ p {
 
 .projektgalerie__seite {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     flex: 0 0 100%;
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--abstand-2);
     place-items: center;
     scroll-snap-align: start;
-    scroll-snap-stop: always;
 }
 
-.projektgalerie__seite--startbild {
-    place-items: stretch;
+.projektgalerie__paar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: var(--abstand-2);
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
 }
 
 .projektgalerie__foto {
     display: block;
     width: auto;
     height: auto;
+    min-width: 0;
+    min-height: 0;
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
@@ -320,12 +350,6 @@ p {
     cursor: default;
 }
 
-.projektgalerie--startbild-aktiv > .projektgalerie__kopf,
-.projektgalerie--startbild-aktiv > .projektgalerie__fuss,
-.projektgalerie--startbild-aktiv > .projektgalerie__pfeil {
-    display: none;
-}
-
 /* Hilfsklassen: Auf schmalen Fenstern erhält die Statuszeile ein engeres Raster */
 @media (min-width: 40rem) {
     .portfolio__kopf,
@@ -352,6 +376,13 @@ p {
         width: calc(100% + 6vw);
         height: calc(100% + 6vh);
         transform: none;
+    }
+
+    .portfolio__bild--beschnitt {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
     }
 
     .portfolio__bild--oberkante {
