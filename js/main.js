@@ -33,8 +33,9 @@ const maskenRegel = findeCssRegel(".portfolio__bild--scharf");
 const portfolioTitel = document.querySelector(".portfolio__titel");
 const portfolioNummer = document.querySelector(".portfolio__projektnummer");
 const portfolioZaehler = document.querySelector(".portfolio__zaehler");
-const projektLinks = Array.from(document.querySelectorAll(".portfolio__zahlen a"));
+const projektLinks = Array.from(document.querySelectorAll(".portfolio__zahlen ol a"));
 const persoenlichLink = document.querySelector(".portfolio__persoenlich");
+const portfolioProjektlink = document.querySelector(".portfolio__zahlen .portfolio__projektlink");
 
 if (portfolioTitel && portfolioNummer && portfolioZaehler && projektLinks.length) {
     function aktualisiereAnzeige(portfolio) {
@@ -42,6 +43,12 @@ if (portfolioTitel && portfolioNummer && portfolioZaehler && projektLinks.length
         portfolioTitel.textContent = portfolio.dataset.titel;
         portfolioNummer.textContent = projektnummer || "";
         portfolioZaehler.textContent = `1/${portfolio.dataset.umfang}`;
+
+        if (portfolioProjektlink) {
+            const istProfil = portfolio.id === "projekt-11";
+            portfolioProjektlink.setAttribute("aria-disabled", String(!istProfil));
+            portfolioProjektlink.tabIndex = istProfil ? 0 : -1;
+        }
 
         projektLinks.forEach((link) => {
             const istAktiv = link.getAttribute("href") === `#${portfolio.id}`;
@@ -72,6 +79,14 @@ if (portfolioTitel && portfolioNummer && portfolioZaehler && projektLinks.length
 
     portfolioSeiten.forEach((portfolio) => projektBeobachter.observe(portfolio));
     aktualisiereAnzeige(portfolioSeiten[0]);
+}
+
+if (portfolioProjektlink) {
+    portfolioProjektlink.addEventListener("click", (ereignis) => {
+        if (portfolioProjektlink.getAttribute("aria-disabled") === "true") {
+            ereignis.preventDefault();
+        }
+    });
 }
 
 // Ein Klick auf ein Startbild öffnet die passende Projektgalerie.
@@ -252,6 +267,13 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
         return;
     }
 
+    if (!galerie.classList.contains("projektgalerie--profil")) {
+        // Die Sprachspalten lassen sich so auch mit der Tastatur einzeln scrollen.
+        streifen.querySelectorAll(".projektgalerie__text").forEach((textSpalte) => {
+            textSpalte.tabIndex = 0;
+        });
+    }
+
     function aktualisiereZaehler() {
         const index = Math.min(seiten.length - 1, Math.round(streifen.scrollLeft / streifen.clientWidth));
 
@@ -281,8 +303,20 @@ document.querySelectorAll(".projektgalerie").forEach((galerie) => {
 
     streifen.addEventListener("scroll", aktualisiereZaehler, { passive: true });
     streifen.addEventListener("wheel", (ereignis) => {
-        // Vertikales Scrollen blättert; horizontale Trackpad-Bewegungen bleiben unverändert.
+        // In einer Sprachspalte scrollt der Text, bevor die Galerie weiterblättert.
         if (Math.abs(ereignis.deltaY) <= Math.abs(ereignis.deltaX)) {
+            return;
+        }
+
+        const textScrollbereich = ereignis.target instanceof Element
+            ? ereignis.target.closest(".projektgalerie--profil .projektgalerie__texte")
+                || ereignis.target.closest(".projektgalerie__text")
+            : null;
+        const kannTextScrollen = textScrollbereich && (ereignis.deltaY > 0
+            ? textScrollbereich.scrollTop + textScrollbereich.clientHeight < textScrollbereich.scrollHeight
+            : textScrollbereich.scrollTop > 0);
+
+        if (kannTextScrollen) {
             return;
         }
 

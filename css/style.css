@@ -7,6 +7,7 @@
     --abstand-1: 0.75rem;
     --abstand-2: 2rem;
     --abstand-zahlen: 0.25rem;
+    --abstand-klickflaeche: 1.2rem;
     --breite-projektnavigation: 12.5rem;
     --cursor-groesse: 4.5rem;
     --cursor-schenkel: 1.75rem;
@@ -339,6 +340,10 @@ p {
     text-decoration: none;
 }
 
+.portfolio__zahlen .portfolio__projektlink[aria-disabled="true"] {
+    pointer-events: none;
+}
+
 .portfolio__zahlen ol {
     display: grid;
     grid-template-columns: repeat(10, max-content);
@@ -394,8 +399,8 @@ p {
     scrollbar-width: none;
     overscroll-behavior-x: contain;
     cursor: pointer;
-    /* Der Browser übernimmt das natürliche seitliche Scrollen mit Touch und Trackpad. */
-    touch-action: pan-x;
+    /* Der Browser übernimmt Wischen in der Galerie und Scrollen in den Textspalten. */
+    touch-action: pan-x pan-y;
 }
 
 .projektgalerie__streifen::-webkit-scrollbar {
@@ -566,6 +571,28 @@ p {
     cursor: default;
 }
 
+/* Die Klickfläche wird vergrössert, ohne die Position im Layout zu verändern. */
+.portfolio__persoenlich,
+.projektgalerie__startlink,
+a.portfolio__projektlink,
+.projektgalerie__pfeil {
+    display: inline-block;
+    margin: calc(-1 * var(--abstand-klickflaeche));
+    padding: var(--abstand-klickflaeche);
+    transition: font-size 150ms ease;
+}
+
+.portfolio__persoenlich:hover,
+.portfolio__persoenlich:focus-visible,
+.projektgalerie__startlink:hover,
+.projektgalerie__startlink:focus-visible,
+a.portfolio__projektlink:hover,
+a.portfolio__projektlink:focus-visible,
+.projektgalerie__pfeil:not(:disabled):hover,
+.projektgalerie__pfeil:focus-visible {
+    font-size: calc(1em + 0.5pt);
+}
+
 /* Die übrigen Galerien verwenden dieselbe Bildfläche wie Photography. */
 .projektgalerie--abgestimmt .projektgalerie__foto {
     width: 100%;
@@ -623,11 +650,6 @@ p {
     height: 150%;
 }
 
-.projektgalerie--profil .projektgalerie__foto--uhrzeigersinn,
-.projektgalerie--profil .projektgalerie__foto--gegenuhrzeigersinn {
-    max-height: 50cqw;
-}
-
 .projektgalerie__seite--informationen {
     grid-template-columns: repeat(24, minmax(0, 1fr));
     place-items: stretch;
@@ -646,34 +668,100 @@ p {
 
 .projektgalerie__text {
     grid-column: 1 / -1;
+    min-width: 0;
 }
 
-/* Variante: Das persönliche Projekt zeigt das Portrait links und lässt rechts Platz. */
-.projektgalerie--profil {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+.projektgalerie__text:focus-visible {
+    outline: var(--linienstaerke) solid currentColor;
+    outline-offset: var(--abstand-zahlen);
 }
 
-.projektgalerie--profil .projektgalerie__seite {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.projektgalerie--profil .projektgalerie__seite > .projektgalerie__foto {
-    grid-column: 1;
-}
-
-.projektgalerie--profil .projektgalerie__kopf,
-.projektgalerie--profil .projektgalerie__fuss {
+/* Das Profil nutzt dasselbe Zweier-Raster wie eine Seite mit zwei Hochformatbildern. */
+.projektgalerie--profil .projektgalerie__paar > .projektgalerie__texte {
     grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 0;
+    row-gap: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1062 / 1600;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.projektgalerie--profil .projektgalerie__lauftext,
+.projektgalerie--profil .projektgalerie__profilangaben {
+    grid-column: 1 / -1;
+}
+
+.projektgalerie--profil .projektgalerie__text {
+    grid-column: 1 / -1;
+    max-height: none;
+    min-height: auto;
+    overflow-y: visible;
+}
+
+.projektgalerie--profil .projektgalerie__text--lauftext {
+    margin-block-end: var(--abstand-1);
+}
+
+.projektgalerie--profil .projektgalerie__profilangaben {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--abstand-1);
+    margin-block-start: 1.725rem;
+}
+
+.projektgalerie--profil .projektgalerie__profilkopf {
+    margin: 0 0 0.8625rem;
+    font: inherit;
+}
+
+.projektgalerie--profil .projektgalerie__profilliste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.projektgalerie--profil .projektgalerie__texte:focus-visible {
+    outline: var(--linienstaerke) solid currentColor;
+    outline-offset: var(--abstand-zahlen);
 }
 
 /* Hilfsklassen: Auf schmalen Fenstern erhält die Statuszeile ein engeres Raster */
 @media (min-width: 40rem) {
-    .projektgalerie {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 4fr) minmax(0, 1fr);
+    .projektgalerie__texte {
+        grid-template-columns: repeat(24, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr);
+        height: 100%;
+        min-height: 0;
+        column-gap: var(--abstand-1);
     }
 
-    .projektgalerie--profil {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    .projektgalerie__text {
+        grid-column: auto;
+        max-height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+    }
+
+    .projektgalerie__text--de {
+        grid-column: 3 / 9;
+    }
+
+    .projektgalerie__text--en {
+        grid-column: 10 / 16;
+    }
+
+    .projektgalerie__text--fr {
+        grid-column: 17 / 23;
+    }
+
+    .projektgalerie {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 4fr) minmax(0, 1fr);
     }
 
     .projektgalerie__seite {
@@ -760,22 +848,23 @@ p {
 
 @media (min-width: 64rem) {
     .projektgalerie__texte {
-        grid-template-columns: repeat(24, minmax(0, 1fr));
-        column-gap: var(--abstand-1);
+        grid-template-rows: auto;
+        height: auto;
         row-gap: 0;
         font-size: 1rem;
     }
 
-    .projektgalerie__text--de {
-        grid-column: 3 / 9;
+    .projektgalerie--profil .projektgalerie__profilangaben {
+        margin-block-start: 2.3rem;
     }
 
-    .projektgalerie__text--en {
-        grid-column: 10 / 16;
+    .projektgalerie--profil .projektgalerie__profilkopf {
+        margin-block-end: 1.15rem;
     }
 
-    .projektgalerie__text--fr {
-        grid-column: 17 / 23;
+    .projektgalerie__text {
+        max-height: none;
+        overflow-y: visible;
     }
 }
 
