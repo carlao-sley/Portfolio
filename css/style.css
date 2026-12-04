@@ -446,6 +446,7 @@ p {
 }
 
 .projektgalerie__video {
+    grid-column: 2;
     display: block;
     width: 100%;
     height: 100%;
@@ -467,6 +468,10 @@ p {
     height: auto;
     aspect-ratio: 1131 / 1600;
     object-fit: cover;
+}
+
+.projektgalerie__video--bildhoehe {
+    max-height: 60cqw;
 }
 
 .projektgalerie__foto--uhrzeigersinn {
@@ -677,6 +682,10 @@ p {
 
     .projektgalerie--abgestimmt .projektgalerie__foto--uhrzeigersinn,
     .projektgalerie--abgestimmt .projektgalerie__foto--gegenuhrzeigersinn {
+        max-height: 66.6667cqw;
+    }
+
+    .projektgalerie__video--bildhoehe {
         max-height: 66.6667cqw;
     }
 
