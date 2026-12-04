@@ -28,6 +28,8 @@ function findeCssRegel(waehler) {
 
 const cursorRegel = findeCssRegel(".portfolio--cursoraktiv");
 const maskenRegel = findeCssRegel(".portfolio__bild--scharf");
+const weiterPfeil = document.querySelector(".portfolio__weiterpfeil");
+let aktuellesProjekt = portfolioSeiten[0] || null;
 
 // Eine gemeinsame Kopf- und Fusszeile zeigt immer das Projekt in der Fenstermitte.
 const portfolioTitel = document.querySelector(".portfolio__titel");
@@ -40,6 +42,7 @@ const portfolioProjektlink = document.querySelector(".portfolio__zahlen .portfol
 if (portfolioTitel && portfolioNummer && portfolioZaehler && projektLinks.length) {
     function aktualisiereAnzeige(portfolio) {
         const projektnummer = portfolio.dataset.projektnummer;
+        aktuellesProjekt = portfolio;
         portfolioTitel.textContent = portfolio.dataset.titel;
         portfolioNummer.textContent = projektnummer || "";
         portfolioZaehler.textContent = `1/${portfolio.dataset.umfang}`;
@@ -149,6 +152,40 @@ if (startseite) {
             window.scrollTo(0, 0);
         }
     }, { once: true });
+}
+
+if (startseite && weiterPfeil) {
+    let weiterPfeilTimer;
+
+    function naechstesProjekt() {
+        const aktuellerIndex = Array.from(portfolioSeiten).indexOf(aktuellesProjekt);
+        return portfolioSeiten[aktuellerIndex + 1] || null;
+    }
+
+    function planeWeiterPfeil() {
+        window.clearTimeout(weiterPfeilTimer);
+        weiterPfeil.hidden = true;
+        weiterPfeilTimer = window.setTimeout(() => {
+            weiterPfeil.hidden = !naechstesProjekt();
+        }, 2000);
+    }
+
+    window.addEventListener("scroll", planeWeiterPfeil, { passive: true });
+    window.addEventListener("resize", planeWeiterPfeil);
+    weiterPfeil.addEventListener("click", () => {
+        const zielProjekt = naechstesProjekt();
+
+        if (zielProjekt) {
+            zielProjekt.scrollIntoView({
+                block: "start",
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "auto"
+                    : "smooth"
+            });
+        }
+    });
+
+    planeWeiterPfeil();
 }
 
 // Beim ersten Besuch zeigt eine kleine Bewegung, dass die Startseite nach unten weitergeht.

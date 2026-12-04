@@ -175,7 +175,7 @@ p {
 }
 
 /* Touchscreens haben keinen Mauszeiger: Der Fokusrahmen bleibt mittig sichtbar. */
-@media (hover: none) and (pointer: coarse) {
+@media (hover: none), (pointer: coarse) {
     .portfolio__bild--scharf {
         --maske-x: 50%;
         --maske-y: 50%;
@@ -186,10 +186,6 @@ p {
         top: 50%;
         left: 50%;
         opacity: 1;
-    }
-
-    .portfolio__cursor::after {
-        display: none;
     }
 }
 
@@ -202,6 +198,19 @@ p {
     font-size: var(--schrift-kleinst);
     font-weight: normal;
     white-space: nowrap;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .portfolio__cursor::after {
+        top: 50%;
+        right: calc(100% + var(--abstand-1));
+        bottom: auto;
+        left: auto;
+        display: block;
+        content: "click to view project";
+        text-align: right;
+        transform: translateY(-50%);
+    }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -338,6 +347,28 @@ p {
     color: inherit;
     font-size: var(--schrift-klein);
     text-decoration: none;
+}
+
+.portfolio__weiterpfeil {
+    position: absolute;
+    z-index: 4;
+    bottom: calc(var(--abstand-2) + var(--abstand-1));
+    left: 50%;
+    padding: var(--abstand-1);
+    border: 0;
+    background: transparent;
+    color: var(--farbe-text);
+    font: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    pointer-events: auto;
+    transform: translateX(-50%);
+    cursor: pointer;
+}
+
+.portfolio__weiterpfeil:focus-visible {
+    outline: var(--linienstaerke) solid currentColor;
+    outline-offset: var(--abstand-zahlen);
 }
 
 .portfolio__zahlen .portfolio__projektlink[aria-disabled="true"] {
