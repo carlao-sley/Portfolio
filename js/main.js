@@ -206,12 +206,22 @@ if (cursorRegel && maskenRegel) {
 
             const portfolioRahmen = portfolio.getBoundingClientRect();
             const bildRahmen = scharfesBild.getBoundingClientRect();
+            let maskenX = ereignis.clientX - bildRahmen.left;
+            let maskenY = ereignis.clientY - bildRahmen.top;
+
+            if (scharfesBild.classList.contains("portfolio__bild--gedreht")) {
+                // Bei 90° Drehung werden Bildschirm-X/Y zu Bild-Y/X gespiegelt.
+                const xImBildrahmen = ereignis.clientX - bildRahmen.left;
+                const yImBildrahmen = ereignis.clientY - bildRahmen.top;
+                maskenX = yImBildrahmen;
+                maskenY = bildRahmen.width - xImBildrahmen;
+            }
 
             // Die Eckklammer sitzt im Bühnenraster, die Maske braucht Bildkoordinaten.
             cursorRegel.style.setProperty("--cursor-x", `${ereignis.clientX - portfolioRahmen.left}px`);
             cursorRegel.style.setProperty("--cursor-y", `${ereignis.clientY - portfolioRahmen.top}px`);
-            maskenRegel.style.setProperty("--maske-x", `${ereignis.clientX - bildRahmen.left}px`);
-            maskenRegel.style.setProperty("--maske-y", `${ereignis.clientY - bildRahmen.top}px`);
+            maskenRegel.style.setProperty("--maske-x", `${maskenX}px`);
+            maskenRegel.style.setProperty("--maske-y", `${maskenY}px`);
 
             portfolio.classList.add("portfolio--cursoraktiv");
         });
