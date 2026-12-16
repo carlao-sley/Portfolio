@@ -207,9 +207,10 @@ p {
         bottom: auto;
         left: auto;
         display: block;
-        content: "click to view project";
+        content: "click to\A view project";
         text-align: right;
         transform: translateY(-50%);
+        white-space: pre-line;
     }
 }
 
@@ -479,6 +480,7 @@ p {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+    scale: 0.8;
 }
 
 .projektgalerie__video {
@@ -631,6 +633,12 @@ a.portfolio__projektlink:focus-visible,
     object-fit: contain;
 }
 
+.projektgalerie--abgestimmt .projektgalerie__foto--hochformat {
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+}
+
 .projektgalerie--abgestimmt .projektgalerie__foto--uhrzeigersinn,
 .projektgalerie--abgestimmt .projektgalerie__foto--gegenuhrzeigersinn,
 .projektgalerie--abgestimmt .projektgalerie__foto--halbgedreht {
@@ -671,7 +679,7 @@ a.portfolio__projektlink:focus-visible,
     height: 100%;
     max-width: none;
     max-height: none;
-    object-fit: cover;
+    object-fit: contain;
 }
 
 .projektgalerie--illustration .projektgalerie__bildrahmen--querformat > .projektgalerie__foto--uhrzeigersinn,
@@ -763,6 +771,14 @@ a.portfolio__projektlink:focus-visible,
 
 /* Hilfsklassen: Auf schmalen Fenstern erhält die Statuszeile ein engeres Raster */
 @media (min-width: 40rem) {
+    .projektgalerie__foto {
+        scale: 1;
+    }
+
+    .projektgalerie--illustration .projektgalerie__bildrahmen > .projektgalerie__foto {
+        object-fit: cover;
+    }
+
     .projektgalerie__texte {
         grid-template-columns: repeat(24, minmax(0, 1fr));
         grid-template-rows: minmax(0, 1fr);
